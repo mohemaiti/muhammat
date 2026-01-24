@@ -1,13 +1,128 @@
 <template>
-  <div>这个是登陆页面</div>
+  <div class="bg">
+        <div class="img">
+      <img src="@/assets/登录logo@2x.png" alt="">
+    </div>
+        <div class="content">
+    <div class="box">
+    <div class="biaoti">
+      <div class="titel">后台管理系统</div>
+      <div class="herf" @click="login">去注册</div>
+    </div>
+      <el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm" label-position="top">
+           <el-form-item label="用户名" prop="username">
+              <el-input placeholder="请输入用户名" v-model="ruleForm.username"></el-input>
+           </el-form-item>
+           <el-form-item label="密码" prop="password">
+              <el-input placeholder="请输入密码" type="password" v-model="ruleForm.password" autocomplete="off"></el-input>
+           </el-form-item>
+           <el-form-item>
+              <el-button class="btn" type="primary" @click="submitForm('ruleForm')">登陆</el-button>
+           </el-form-item>
+       </el-form>
+    </div>
+  </div>
+  </div>
 </template>
 
 <script>
 export default {
-
+  name: 'registerPage',
+  data () {
+    return {
+      ruleForm: {
+        password: '',
+        username: ''
+      },
+      rules: {
+        username: [
+          { required: true, message: '请输入用户名', trigger: 'blur' },
+          { min: 1, max: 10, message: '长度在 1 到 10 个字符', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { min: 6, max: 15, message: '长度在 6 到 15 个字符', trigger: 'blur' }
+        ]
+      }
+    }
+  },
+  methods: {
+    submitForm (formName) {
+      this.$refs[formName].validate((valid) => {
+        if (valid) {
+          this.$store.dispatch('user/login', this.ruleForm)
+        } else {
+          this.$message.error('请正确填写信息')
+          return false
+        }
+      })
+    },
+    login () {
+      this.$router.push('/register')
+    }
+  }
 }
 </script>
 
-<style>
+<style lang="less" scoped>
+
+.bg{
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-image: url('/src/assets/登录注册bg.svg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.img{
+  position: absolute;
+  top: 30px;
+  left: 50px;
+  img{
+    width: 110px;
+    height: 48px;
+  }
+}
+
+.box{
+  width: 540px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 28px 0px rgba(21,43,99,0.08);
+  // text-align: center;
+  padding: 48px 60px 60px 60px;
+  position: relative;
+}
+
+.content{
+position: absolute;
+left: 50%;
+top: 50%;
+transform: translate(-50%, -50%);
+}
+
+.biaoti{
+  text-align: center;
+
+}
+
+.herf{
+  color:#1E5EFF;
+  margin-top: 8px;
+  cursor: pointer;
+  margin-bottom: 40px;
+}
+
+.titel{
+  color: #131523;
+  font-size: 32px;
+}
+
+.btn{
+  width: 100%;
+  height: 48px;
+}
 
 </style>
