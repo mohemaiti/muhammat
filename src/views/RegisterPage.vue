@@ -1,5 +1,9 @@
 <template>
-  <div class="content">
+  <div class="bg">
+    <div class="img">
+      <img src="@/assets/登录logo@2x.png" alt="">
+    </div>
+   <div class="content">
     <div class="box">
     <div class="biaoti">
       <div class="titel">后台管理系统</div>
@@ -20,6 +24,7 @@
            </el-form-item>
        </el-form>
     </div>
+  </div>
   </div>
 </template>
 
@@ -91,6 +96,27 @@ export default {
 
 <style lang="less" scoped>
 
+.bg{
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-image: url('/src/assets/登录注册bg.svg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.img{
+  position: absolute;
+  top: 30px;
+  left: 50px;
+  img{
+    width: 110px;
+    height: 48px;
+  }
+}
+
 .box{
   width: 540px;
   border-radius: 8px;
@@ -105,6 +131,7 @@ position: absolute;
 left: 50%;
 top: 50%;
 transform: translate(-50%, -50%);
+z-index: 1;
 }
 
 .biaoti{
