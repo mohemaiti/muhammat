@@ -1,0 +1,134 @@
+<template>
+  <div class="content">
+    <div class="box">
+    <div class="biaoti">
+      <div class="titel">后台管理系统</div>
+      <div class="herf"><span @click="login">去登陆</span></div>
+    </div>
+      <el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm" label-position="top">
+           <el-form-item label="用户名" prop="username">
+              <el-input placeholder="请输入用户名" v-model="ruleForm.username"></el-input>
+           </el-form-item>
+           <el-form-item label="密码" prop="password">
+              <el-input placeholder="请输入密码" type="password" v-model="ruleForm.password" autocomplete="off"></el-input>
+           </el-form-item>
+           <el-form-item label="密码" prop="repassword">
+              <el-input placeholder="请再次输入密码" type="password" v-model="ruleForm.repassword" autocomplete="off"></el-input>
+           </el-form-item>
+           <el-form-item>
+              <el-button class="btn" type="primary" @click="submitForm('ruleForm')">注册</el-button>
+           </el-form-item>
+       </el-form>
+    </div>
+  </div>
+</template>
+
+<script>
+import { registerApi } from '@/api/modules/user'
+
+export default {
+  name: 'registerPage',
+  data () {
+    const validatePass = (rule, value, callback) => {
+      if (this.ruleForm.repassword !== '') {
+        this.$refs.ruleForm.validateField('repassword')
+      }
+      callback()
+    }
+    const validatePass2 = (rule, value, callback) => {
+      if (value === '') {
+        callback(new Error('请再次输入密码'))
+      } else if (value !== this.ruleForm.password) {
+        callback(new Error('两次输入密码不一致!'))
+      } else {
+        callback()
+      }
+    }
+    return {
+      ruleForm: {
+        password: '',
+        repassword: '',
+        username: ''
+      },
+      rules: {
+        username: [
+          { required: true, message: '请输入用户名', trigger: 'blur' },
+          { min: 1, max: 10, message: '长度在 1 到 10 个字符', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { min: 6, max: 15, message: '长度在 6 到 15 个字符', trigger: 'blur' },
+          { validator: validatePass, trigger: 'blur' }
+        ],
+        checkPass: [
+          { validator: validatePass2, trigger: 'blur' }
+        ]
+      }
+    }
+  },
+  methods: {
+    submitForm (formName) {
+      this.$refs[formName].validate(async (valid) => {
+        if (valid) {
+          try {
+            await registerApi(this.ruleForm)
+            this.$message.success('注册成功啦')
+          } catch (error) {
+
+          }
+        } else {
+          this.$message.error('请正确填写信息')
+          return false
+        }
+      })
+    },
+    login () {
+      this.$router.push('/login')
+    }
+  }
+}
+</script>
+
+<style lang="less" scoped>
+
+.box{
+  width: 540px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 28px 0px rgba(21,43,99,0.08);
+  // text-align: center;
+  padding: 48px 60px 60px 60px;
+  position: relative;
+}
+
+.content{
+position: absolute;
+left: 50%;
+top: 50%;
+transform: translate(-50%, -50%);
+}
+
+.biaoti{
+  text-align: center;
+
+}
+
+.herf{
+  color:#1E5EFF;
+  margin-top: 8px;
+  margin-bottom: 40px;
+  span{
+    cursor: pointer;
+  }
+}
+
+.titel{
+  color: #131523;
+  font-size: 32px;
+}
+
+.btn{
+  width: 100%;
+  height: 48px;
+}
+
+</style>

@@ -1,0 +1,13 @@
+/* 改变主题色变量 */
+$--color-primary: #4F81FF;
+
+/* 改变 icon 字体路径变量，必需 */
+$--font-path: '~element-ui/lib/theme-chalk/fonts';
+
+/* 引入所有样式 */
+@import "~element-ui/packages/theme-chalk/src/index";
+
+/* 调整行高，让 label 和输入框更紧密 */
+.el-form-item__label {
+  line-height: 4px !important; /* 默认可能是 40px */
+}
