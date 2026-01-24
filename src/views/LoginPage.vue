@@ -76,6 +76,22 @@ export default {
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+::v-deep .el-input__inner:focus::placeholder {
+  color: #596082;
+  font-size: 16px;
+}
+::v-deep .el-input__inner::placeholder {
+  font-size: 16px;
+}
+
+::v-deep .el-input__inner{
+  height: 48px;
+}
+
+::v-deep .el-form-item__label {
+  color: #5A607F;
+  font-size: 14px;
+}
 
 .img{
   position: absolute;
