@@ -1,30 +1,51 @@
 <template>
   <div class="bg">
     <div class="img">
-      <img src="@/assets/登录logo@2x.png" alt="">
+      <img src="@/assets/登录logo@2x.png" alt="" />
     </div>
-   <div class="content">
-    <div class="box">
-    <div class="biaoti">
-      <div class="titel">后台管理系统</div>
-      <div class="herf"><span @click="login">去登陆</span></div>
+    <div class="content">
+      <div class="box">
+        <div class="biaoti">
+          <div class="titel">后台管理系统</div>
+          <div class="herf"><span @click="login">去登陆</span></div>
+        </div>
+        <el-form
+          :model="ruleForm"
+          status-icon
+          :rules="rules"
+          ref="ruleForm"
+          label-width="100px"
+          class="demo-ruleForm"
+          label-position="top"
+          hide-required-asterisk
+        >
+          <el-form-item label="用户名" prop="username">
+            <el-input placeholder="请输入用户名" v-model="ruleForm.username" class="custom-height-input"></el-input>
+          </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input
+              placeholder="请输入密码"
+              type="password"
+              v-model="ruleForm.password"
+              autocomplete="off"
+              class="custom-height-input"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="密码" prop="repassword">
+            <el-input
+              placeholder="请再次输入密码"
+              type="password"
+              v-model="ruleForm.repassword"
+              autocomplete="off"
+              class="custom-height-input"
+            ></el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-button class="btn" type="primary" @click="submitForm('ruleForm')">注册</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
     </div>
-      <el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm" label-position="top">
-           <el-form-item label="用户名" prop="username">
-              <el-input placeholder="请输入用户名" v-model="ruleForm.username"></el-input>
-           </el-form-item>
-           <el-form-item label="密码" prop="password">
-              <el-input placeholder="请输入密码" type="password" v-model="ruleForm.password" autocomplete="off"></el-input>
-           </el-form-item>
-           <el-form-item label="密码" prop="repassword">
-              <el-input placeholder="请再次输入密码" type="password" v-model="ruleForm.repassword" autocomplete="off"></el-input>
-           </el-form-item>
-           <el-form-item>
-              <el-button class="btn" type="primary" @click="submitForm('ruleForm')">注册</el-button>
-           </el-form-item>
-       </el-form>
-    </div>
-  </div>
   </div>
 </template>
 
@@ -33,7 +54,7 @@ import { registerApi } from '@/api/modules/user'
 
 export default {
   name: 'registerPage',
-  data () {
+  data() {
     const validatePass = (rule, value, callback) => {
       if (this.ruleForm.repassword !== '') {
         this.$refs.ruleForm.validateField('repassword')
@@ -58,36 +79,42 @@ export default {
       rules: {
         username: [
           { required: true, message: '请输入用户名', trigger: 'blur' },
-          { min: 1, max: 10, message: '长度在 1 到 10 个字符', trigger: 'blur' }
+          {
+            min: 1,
+            max: 10,
+            message: '长度在 1 到 10 个字符',
+            trigger: 'blur'
+          }
         ],
         password: [
           { required: true, message: '请输入密码', trigger: 'blur' },
-          { min: 6, max: 15, message: '长度在 6 到 15 个字符', trigger: 'blur' },
+          {
+            min: 6,
+            max: 15,
+            message: '长度在 6 到 15 个字符',
+            trigger: 'blur'
+          },
           { validator: validatePass, trigger: 'blur' }
         ],
-        checkPass: [
-          { validator: validatePass2, trigger: 'blur' }
-        ]
+        checkPass: [{ validator: validatePass2, trigger: 'blur' }]
       }
     }
   },
   methods: {
-    submitForm (formName) {
+    submitForm(formName) {
       this.$refs[formName].validate(async (valid) => {
         if (valid) {
           try {
             await registerApi(this.ruleForm)
             this.$message.success('注册成功啦')
-          } catch (error) {
-
-          }
+          } catch (error) {}
         } else {
           this.$message.error('请正确填写信息')
           return false
         }
       })
     },
-    login () {
+    login() {
       this.$router.push('/login')
     }
   }
@@ -95,8 +122,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
-
-.bg{
+.bg {
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -115,64 +141,69 @@ export default {
   font-size: 16px;
 }
 
-::v-deep .el-input__inner{
+::v-deep .el-input__inner {
   height: 48px;
 }
 
 ::v-deep .el-form-item__label {
-  color: #5A607F;
+  color: #5a607f;
   font-size: 14px;
 }
 
-.img{
+.img {
   position: absolute;
   top: 30px;
   left: 50px;
-  img{
+  img {
     width: 110px;
     height: 48px;
   }
 }
 
-.box{
+.box {
   width: 540px;
   border-radius: 8px;
-  box-shadow: 0px 0px 28px 0px rgba(21,43,99,0.08);
+  box-shadow: 0px 0px 28px 0px rgba(21, 43, 99, 0.08);
   // text-align: center;
   padding: 48px 60px 60px 60px;
   position: relative;
 }
 
-.content{
-position: absolute;
-left: 50%;
-top: 50%;
-transform: translate(-50%, -50%);
-z-index: 1;
+.content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
 }
 
-.biaoti{
+.biaoti {
   text-align: center;
-
 }
 
-.herf{
-  color:#1E5EFF;
+.custom-height-input {
+  :deep(.el-input__inner) {
+    height: 48px !important;
+    line-height: 48px !important;
+  }
+}
+
+.herf {
+  color: #1e5eff;
   margin-top: 8px;
   margin-bottom: 40px;
-  span{
+  span {
     cursor: pointer;
   }
 }
 
-.titel{
+.titel {
   color: #131523;
   font-size: 32px;
 }
 
-.btn{
+.btn {
   width: 100%;
   height: 48px;
 }
-
 </style>

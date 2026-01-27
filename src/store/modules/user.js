@@ -1,13 +1,20 @@
-import { loginApi } from '@/api/modules/user'
-import { getToken } from '@/utils/storage'
+import { loginApi, userinfo } from '@/api/modules/user'
+import { getToken, setToken } from '@/utils/storage'
 import { Message } from 'element-ui'
 
 const state = {
-  token: getToken || ''
+  token: getToken() || '',
+  userinfos: []
 }
 
 const mutations = {
+    set_token(state, token) {
+    state.token = token
+  },
 
+  infoyonghu(state, xinxi) {
+    state.userinfos = xinxi
+  }
 }
 
 const actions = {
@@ -16,11 +23,25 @@ const actions = {
     try {
       const res = await loginApi(data)
       Message.success('登陆成功啦')
-      localStorage.setItem('user-info-token', res.token)
+      context.commit('set_token', res.token)
+      setToken(res.token)
+              console.log('Vuex token:', context.state.token)
+        console.log('LocalStorage token:', getToken())
     } catch (error) {
 
     }
+  },
+
+async info(context) {
+  const token = context.state.token || getToken()
+  if (!token) {
+    return
   }
+  const res = await userinfo()
+  console.log(res)
+  context.commit('infoyonghu', res.data)
+  return res
+}
 }
 
 const getters = {
@@ -28,7 +49,7 @@ const getters = {
 }
 
 export default {
-  namespaced: true, // 开启命名空间
+  namespaced: true,
   state,
   mutations,
   actions,

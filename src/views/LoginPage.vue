@@ -1,34 +1,49 @@
 <template>
   <div class="bg">
-        <div class="img">
-      <img src="@/assets/登录logo@2x.png" alt="">
+    <div class="img">
+      <img src="@/assets/登录logo@2x.png" alt="" />
     </div>
-        <div class="content">
-    <div class="box">
-    <div class="biaoti">
-      <div class="titel">后台管理系统</div>
-      <div class="herf" @click="login">去注册</div>
+    <div class="content">
+      <div class="box">
+        <div class="biaoti">
+          <div class="titel">后台管理系统</div>
+          <div class="herf" @click="login">去注册</div>
+        </div>
+        <el-form
+          :model="ruleForm"
+          status-icon
+          :rules="rules"
+          ref="ruleForm"
+          label-width="100px"
+          class="demo-ruleForm"
+          label-position="top"
+          hide-required-asterisk
+        >
+          <el-form-item label="用户名" prop="username">
+            <el-input placeholder="请输入用户名" v-model="ruleForm.username" class="custom-height-input"></el-input>
+          </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input
+              placeholder="请输入密码"
+              type="password"
+              v-model="ruleForm.password"
+              autocomplete="off"
+              class="custom-height-input"
+            ></el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-button class="btn" type="primary" @click="submitForm('ruleForm')">登陆</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
     </div>
-      <el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm" label-position="top">
-           <el-form-item label="用户名" prop="username">
-              <el-input placeholder="请输入用户名" v-model="ruleForm.username"></el-input>
-           </el-form-item>
-           <el-form-item label="密码" prop="password">
-              <el-input placeholder="请输入密码" type="password" v-model="ruleForm.password" autocomplete="off"></el-input>
-           </el-form-item>
-           <el-form-item>
-              <el-button class="btn" type="primary" @click="submitForm('ruleForm')">登陆</el-button>
-           </el-form-item>
-       </el-form>
-    </div>
-  </div>
   </div>
 </template>
 
 <script>
 export default {
   name: 'registerPage',
-  data () {
+  data() {
     return {
       ruleForm: {
         password: '',
@@ -47,17 +62,26 @@ export default {
     }
   },
   methods: {
-    submitForm (formName) {
-      this.$refs[formName].validate((valid) => {
-        if (valid) {
-          this.$store.dispatch('user/login', this.ruleForm)
-        } else {
-          this.$message.error('请正确填写信息')
-          return false
-        }
-      })
-    },
-    login () {
+submitForm(formName) {
+  this.$refs[formName].validate(valid => {
+    if (valid) {
+      this.doLogin()
+    } else {
+      this.$message.error('请正确填写信息')
+    }
+  })
+},
+
+async doLogin() {
+  try {
+    await this.$store.dispatch('user/login', this.ruleForm)
+    await this.$store.dispatch('user/info')
+    this.$router.push('/home')
+  } catch (error) {
+    this.$message.error('登录失败')
+  }
+},
+    login() {
       this.$router.push('/register')
     }
   }
@@ -65,8 +89,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
-
-.bg{
+.bg {
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -84,61 +107,66 @@ export default {
   font-size: 16px;
 }
 
-::v-deep .el-input__inner{
+::v-deep .el-input__inner {
   height: 48px;
 }
 
-::v-deep .el-form-item__label {
-  color: #5A607F;
+.inputt .el-form-item__label {
+  color: #5a607f;
   font-size: 14px;
 }
 
-.img{
+.img {
   position: absolute;
   top: 30px;
   left: 50px;
-  img{
+  img {
     width: 110px;
     height: 48px;
   }
 }
 
-.box{
+.custom-height-input {
+  :deep(.el-input__inner) {
+    height: 48px !important;
+    line-height: 48px !important;
+  }
+}
+
+.box {
   width: 540px;
   border-radius: 8px;
-  box-shadow: 0px 0px 28px 0px rgba(21,43,99,0.08);
+  box-shadow: 0px 0px 28px 0px rgba(21, 43, 99, 0.08);
   // text-align: center;
   padding: 48px 60px 60px 60px;
   position: relative;
 }
 
-.content{
-position: absolute;
-left: 50%;
-top: 50%;
-transform: translate(-50%, -50%);
+.content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
-.biaoti{
+.biaoti {
   text-align: center;
-
 }
 
-.herf{
-  color:#1E5EFF;
+.herf {
+  color: #1e5eff;
   margin-top: 8px;
   cursor: pointer;
   margin-bottom: 40px;
 }
 
-.titel{
+.titel {
   color: #131523;
   font-size: 32px;
 }
 
-.btn{
+.btn {
   width: 100%;
   height: 48px;
 }
-
 </style>

@@ -1,15 +1,19 @@
 import axios from 'axios'
 import { Message } from 'element-ui'
+import { getToken } from '@/utils/storage'
 
 const request = axios.create({
   baseURL: 'http://big-event-vue-api-t.itheima.net',
-  timeout: 1000,
-  headers: { 'X-Custom-Header': 'foobar' }
+  timeout: 10000
 })
 
 // 添加请求拦截器
 request.interceptors.request.use(function (config) {
   // 在发送请求之前做些什么
+    const token = getToken()
+    if (token) {
+      config.headers.Authorization = token
+    }
   return config
 }, function (error) {
   // 对请求错误做些什么

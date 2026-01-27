@@ -6,8 +6,12 @@ import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
 import './styles/element-variables.scss'
 import '@/style/base.css'
+import '@/icon/iconheji/iconfont.css'
+import ChatBox from './components/ChatBox.vue'
 
 Vue.use(ElementUI)
+
+Vue.component('ChatBox', ChatBox)
 
 Vue.config.productionTip = false
 

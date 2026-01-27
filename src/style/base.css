@@ -3,3 +3,65 @@
   padding: 0;
   box-sizing: border-box;
 }
+
+.el-table--border .el-table__cell:first-child .cell {
+    padding-left: 24px;
+}
+.el-table .cell {
+    padding-left: 24px;
+}
+
+.el-dialog__body{
+    padding: 20px 32px 20px 32px !important;
+}
+.el-form-item__label {
+    line-height: 40px !important;
+    color: #000;
+}
+
+.el-dialog__headerbtn:focus .el-dialog__close, .el-dialog__headerbtn:hover .el-dialog__close{
+    color: #9f9f9f;
+}
+
+.el-dialog__headerbtn .el-dialog__close {
+    color: #272727;
+}
+.el-form-item {
+    margin-bottom: 20px;
+}
+
+.el-input__inner {
+  height: 32px !important;
+  line-height: 32px !important;
+  color: #000;
+}
+.el-dialog__footer{
+    padding-top: 0;
+}
+.el-dialog__header{
+    padding-bottom: 0;
+}
+
+.el-form-item__label{
+    color: #a0a0a0;
+}
+
+.el-select .el-input.is-focus .el-input__inner::placeholder{
+    color: #000;
+}
+.el-select .el-input.is-focus .el-input__inner{
+    color: #000;
+}
+
+.el-select .el-input .el-select__caret::after{
+    color: aqua;
+}
+
+.el-form--label-top .el-form-item__label {
+    float: none;
+    display: inline-block;
+    text-align: left;
+    padding: 0;
+}
+
+

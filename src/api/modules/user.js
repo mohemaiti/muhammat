@@ -8,3 +8,8 @@ export const registerApi = data => {
 export const loginApi = data => {
   return request.post('/api/login', data)
 }
+
+// 获取用户信息
+export const userinfo = () => {
+  return request.get('/my/userinfo')
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>提示icon</title>
+    <g id="控件" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="编组">
+            <path d="M0,0 L16,0 L16,16 L0,16 L0,0 Z" id="info-circle-filled-(Background)"></path>
+            <path d="M8,15 C11.866,15 15,11.866 15,8 C15,4.13401 11.866,1 8,1 C4.13401,1 1,4.13401 1,8 C1,11.866 4.13401,15 8,15 Z M7.3999,4 L8.59985,4 L8.59985,5.19995 L7.3999,5.19995 L7.3999,4 Z M7.50562,6.5 L7.50562,11.9998 L8.50562,11.9998 L8.50562,6.5 L7.50562,6.5 Z" id="形状" fill-opacity="0.9" fill="#000000"></path>
+        </g>
+    </g>
+</svg>
