@@ -22,29 +22,35 @@
         <el-button type="primary" @click="dialogFormVisible = false" class="btn">确 定</el-button>
       </div>
     </el-dialog>
+    <ChatBox v-model="dialogVisible" tishiinfo="你确定删除该数据吗">
+      <template #anniu>
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="dell">确认删除</el-button>
+      </template>
+    </ChatBox>
     <div class="bg">
     <div class="content">
       <ListTitle title="文章列表"></ListTitle>
         <div class="biaodan">
-                  <el-form :inline="true" :model="formInline" class="demo-form-inline">
-  <el-form-item label="活动区域">
-    <el-select v-model="formInline.user" placeholder="活动区域">
+ <el-form :inline="true" :model="formInline" class="demo-form-inline">
+  <el-form-item label="文章分类">
+    <el-select v-model="formInline.user" placeholder="请选择分类">
       <el-option label="区域一" value="shanghai"></el-option>
       <el-option label="区域二" value="beijing"></el-option>
     </el-select>
   </el-form-item>
-  <el-form-item label="活动区域" class="twoinput">
-    <el-select v-model="formInline.region" placeholder="活动区域">
+  <el-form-item label="发布状态" class="twoinput">
+    <el-select v-model="formInline.region" placeholder="请选择状态">
       <el-option label="区域一" value="shanghai"></el-option>
       <el-option label="区域二" value="beijing"></el-option>
     </el-select>
   </el-form-item>
   <el-form-item>
-    <el-button type="primary" @click="onSubmit" class="btn">查询</el-button>
+    <el-button type="primary" @click="onSubmit" class="btn">筛选</el-button>
     <el-button @click="resetForm('ruleForm')" class="btn">重置</el-button>
   </el-form-item>
 </el-form>
-<el-button type="primary" class="btn3">主要按钮</el-button>
+<el-button type="primary" class="btn3" @click="wfabu">发布文章</el-button>
         </div>
     <div class="biao">
     <template>
@@ -53,19 +59,24 @@
          border
          style="width: 100%">
          <el-table-column
-           prop="date"
-           label="序号"
-           width="130">
+           prop="title"
+           label="文章标题"
+           width="382">
          </el-table-column>
          <el-table-column
-           prop="name"
-           label="项目名称"
-           width="420">
+           prop="cate_name"
+           label="分类"
+           width="120">
+         </el-table-column>
+         <el-table-column label="发布时间" width="200">
+           <template slot-scope="scope">
+             {{ formatTime(scope.row.pub_date) }}
+           </template>
          </el-table-column>
          <el-table-column
-           prop="address"
-           label="分类别名"
-           width="350"
+           prop="state"
+           label="状态"
+           width="200"
            >
          </el-table-column>
              <el-table-column label="操作">
@@ -74,16 +85,29 @@
           type="primary"
           size="mini"
           class="btn2"
-          @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+          @click="handleEdit(scope.row.id)">修改</el-button>
         <el-button
           size="mini"
           type="danger"
           class="btn2"
-          @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+          @click="handleDelete(scope.row.id)">删除</el-button>
       </template>
     </el-table-column>
        </el-table>
      </template>
+     <template>
+  <div class="block">
+    <el-pagination
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      :current-page="currentPage4"
+      :page-sizes="[100, 200, 300, 400]"
+      :page-size="100"
+      layout="total, sizes, prev, pager, next, jumper"
+      :total="400">
+    </el-pagination>
+  </div>
+</template>
         </div>
     </div>
   </div>
@@ -91,31 +115,20 @@
 </template>
 
 <script>
+import { delarticle } from '@/api/modules/articlelist'
 import ListTitle from '@/components/ListTitle.vue'
+import { mapState } from 'vuex'
 export default {
   components: {
     ListTitle
   },
-          data() {
+    data() {
       return {
+        dialogVisible: false,
         dialogFormVisible: false,
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }],
+        tableData: [],
+        currentPage4: 1,
+        delid: '',
         form: {
           name: ''
         },
@@ -125,14 +138,69 @@ export default {
         }
       }
     },
-        methods: {
+    methods: {
       handleClose(done) {
         this.$confirm('确认关闭？')
           .then(_ => {
             done()
           })
           .catch(_ => {})
+      },
+      onSubmit() {
+
+      },
+      resetForm() {
+
+      },
+      async handleEdit(id) {
+       await this.$store.dispatch('articlelist/xiugai', id)
+          this.$router.push({
+            path: '/postarticle',
+            query: {
+              mode: 'edit'
+            }
+          })
+      },
+      wfabu() {
+        this.$router.push('/postarticle')
+      },
+      handleDelete(id) {
+        this.delid = id
+        this.dialogVisible = true
+      },
+      dell () {
+        delarticle(this.delid)
+        this.getarticlelist()
+        this.dialogVisible = false
+        this.$message.success('删除成功')
+      },
+      handleSizeChange() {
+
+      },
+      handleCurrentChange() {
+
+      },
+      formatTime(dateStr) {
+        const date = new Date(dateStr)
+        const y = date.getFullYear()
+        const m = (date.getMonth() + 1).toString().padStart(2, '0')
+        const d = date.getDate().toString().padStart(2, '0')
+        const h = date.getHours().toString().padStart(2, '0')
+        const min = date.getMinutes().toString().padStart(2, '0')
+        const s = date.getSeconds().toString().padStart(2, '0')
+        return `${y}-${m}-${d} ${h}:${min}:${s}`
+      },
+      async getarticlelist () {
+        await this.$store.dispatch('articlelist/wenzhanglist')
+        this.tableData = this.articlelistings
       }
+    },
+
+    async created() {
+      this.getarticlelist()
+    },
+    computed: {
+      ...mapState('articlelist', ['articlelistings'])
     }
 
 }
@@ -177,6 +245,10 @@ export default {
     display: flex;
     justify-content: space-between;
     padding: 20px 30px;
+}
+
+.block{
+  margin-top: 35px;
 }
 
 .svg{

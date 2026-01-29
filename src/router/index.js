@@ -7,6 +7,7 @@ import Layout from '@/components/Layout.vue'
 import ArticleCategory from '@/views/ArticleCategory.vue'
 import ArticleList from '@/views/ArticleList.vue'
 import { getToken } from '@/utils/storage'
+import PostArticle from '@/views/PostArticle.vue'
 
 Vue.use(VueRouter)
 
@@ -19,7 +20,8 @@ const routes = [
     children: [
       { path: '/home', component: HomePage },
       { path: '/article', component: ArticleCategory },
-      { path: '/articlelist', component: ArticleList }
+      { path: '/articlelist', component: ArticleList },
+      { path: '/postarticle', component: PostArticle }
     ]
   }
 ]

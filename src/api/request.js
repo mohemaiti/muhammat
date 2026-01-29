@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { Message } from 'element-ui'
-import { getToken } from '@/utils/storage'
+import { delToken, getToken } from '@/utils/storage'
+import router from '@/router'
 
 const request = axios.create({
   baseURL: 'http://big-event-vue-api-t.itheima.net',
@@ -35,6 +36,18 @@ request.interceptors.response.use(function (response) {
 }, function (error) {
   // 超出 2xx 范围的状态码都会触发该函数。
   // 对响应错误做点什么
+  if (error.response) {
+    const { status } = error.response
+
+    if (status === 401) {
+      Message.error('登陆过期了')
+      setTimeout(() => {
+        delToken()
+        router.push('/login')
+      }, 1000)
+      return Promise.reject(new Error('登录已过期'))
+    }
+  }
   return Promise.reject(error)
 })
 

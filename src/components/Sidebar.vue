@@ -31,6 +31,10 @@
                 <i class="iconfont icon-award-line"></i>
                 <span>文章列表</span>
               </el-menu-item>
+              <el-menu-item index="/postarticle">
+                <i class="iconfont icon-award-line"></i>
+                <span>发布文章</span>
+              </el-menu-item>
             </el-menu-item-group>
           </el-submenu>
           <el-submenu index="3">
