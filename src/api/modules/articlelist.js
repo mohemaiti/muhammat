@@ -52,3 +52,7 @@ export const editlist = data => {
         }
     })
 }
+
+export const updatearticle = data => {
+    return request.put('/my/article/info', data)
+}

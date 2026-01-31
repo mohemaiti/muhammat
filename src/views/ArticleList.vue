@@ -34,20 +34,19 @@
         <div class="biaodan">
  <el-form :inline="true" :model="formInline" class="demo-form-inline">
   <el-form-item label="文章分类">
-    <el-select v-model="formInline.user" placeholder="请选择分类">
-      <el-option label="区域一" value="shanghai"></el-option>
-      <el-option label="区域二" value="beijing"></el-option>
+    <el-select v-model="formInline.sort" placeholder="请选择分类">
+      <el-option v-for="item in listfenlei" :key="item.id" :label="item.cate_name" :value="item.cate_name"></el-option>
     </el-select>
   </el-form-item>
   <el-form-item label="发布状态" class="twoinput">
-    <el-select v-model="formInline.region" placeholder="请选择状态">
-      <el-option label="区域一" value="shanghai"></el-option>
-      <el-option label="区域二" value="beijing"></el-option>
+    <el-select v-model="formInline.state" placeholder="请选择状态">
+      <el-option label="已发布" value="已发布"></el-option>
+      <el-option label="草稿" value="草稿"></el-option>
     </el-select>
   </el-form-item>
   <el-form-item>
     <el-button type="primary" @click="onSubmit" class="btn">筛选</el-button>
-    <el-button @click="resetForm('ruleForm')" class="btn">重置</el-button>
+    <el-button @click="resetForm" class="btn">重置</el-button>
   </el-form-item>
 </el-form>
 <el-button type="primary" class="btn3" @click="wfabu">发布文章</el-button>
@@ -98,13 +97,15 @@
      <template>
   <div class="block">
     <el-pagination
+      :key="'pagination-' + page.pagenum + '-' + total"
       @size-change="handleSizeChange"
       @current-change="handleCurrentChange"
-      :current-page="currentPage4"
-      :page-sizes="[100, 200, 300, 400]"
-      :page-size="100"
+      :current-page="page.pagenum"
+      :page-sizes="[1, 2, 3, 4, 50]"
+      :page-size="page.pagesize"
       layout="total, sizes, prev, pager, next, jumper"
-      :total="400">
+      :total="total"
+      class="centerborder">
     </el-pagination>
   </div>
 </template>
@@ -124,6 +125,11 @@ export default {
   },
     data() {
       return {
+        total: 0,
+        page: {
+          pagenum: 1,
+          pagesize: 2
+        },
         dialogVisible: false,
         dialogFormVisible: false,
         tableData: [],
@@ -133,10 +139,14 @@ export default {
           name: ''
         },
         formInline: {
-          user: '',
-          region: ''
+          sort: '',
+          state: ''
         }
       }
+    },
+    created() {
+      this.getarticlelist()
+      this.getlist()
     },
     methods: {
       handleClose(done) {
@@ -146,11 +156,55 @@ export default {
           })
           .catch(_ => {})
       },
-      onSubmit() {
-
+     async onSubmit() {
+        const res = await this.$store.dispatch('articlelist/wenzhanglist', {
+            pagenum: 1,
+            pagesize: 50
+        })
+        // 拷贝数据一份
+        const filterarticle = [...res.data]
+        // 选择信息
+        const shai = this.formInline
+        // 两个分类都选了
+        if (shai.sort !== '' && shai.state !== '') {
+            const res = filterarticle.filter(item => item.cate_name === shai.sort && item.state === shai.state)
+              this.tableData = res
+              this.total = res.length
+              this.page.pagenum = 1
+              console.log('两个都选了')
+              return
+        }
+        // 如果选了类型分类
+        if (shai.sort !== '') {
+            const res = filterarticle.filter(item => item.cate_name === shai.sort)
+              this.tableData = res
+              this.total = res.length
+              this.page.pagenum = 1
+            console.log('选了类型')
+            return
+        }
+        // 如果选了状态分类
+        if (shai.state !== '') {
+            const res = filterarticle.filter(item => item.state === shai.state)
+              this.tableData = res
+              this.total = res.length
+              this.page.pagenum = 1
+            console.log('选了状态')
+        }
+        // 什么都没选
+          this.tableData = filterarticle
+          this.total = filterarticle.length
+          this.page.pagenum = 1
+      },
+      async getlist() {
+        await this.$store.dispatch('articlelist/fenlei')
       },
       resetForm() {
+          this.formInline.sort = ''
+          this.formInline.state = ''
+                this.getarticlelist()
 
+          this.tableData = this.articlelistings
       },
       async handleEdit(id) {
        await this.$store.dispatch('articlelist/xiugai', id)
@@ -168,17 +222,25 @@ export default {
         this.delid = id
         this.dialogVisible = true
       },
-      dell () {
+     async dell () {
         delarticle(this.delid)
         this.getarticlelist()
         this.dialogVisible = false
+        if (this.tableData.length === 1 && this.page.pagenum > 1) {
+          this.page.pagenum -= 1
+          await this.getarticlelist()
+        }
+        this.getlist()
         this.$message.success('删除成功')
       },
-      handleSizeChange() {
-
+      handleSizeChange(shu) {
+        this.page.pagesize = shu
+        this.page.pagenum = 1
+        this.getarticlelist()
       },
-      handleCurrentChange() {
-
+      handleCurrentChange(shu) {
+        this.page.pagenum = shu
+        this.getarticlelist()
       },
       formatTime(dateStr) {
         const date = new Date(dateStr)
@@ -191,16 +253,20 @@ export default {
         return `${y}-${m}-${d} ${h}:${min}:${s}`
       },
       async getarticlelist () {
-        await this.$store.dispatch('articlelist/wenzhanglist')
-        this.tableData = this.articlelistings
+        try {
+       const res = await this.$store.dispatch('articlelist/wenzhanglist', this.page)
+        console.log(res)
+        console.log('total', this.articletotal)
+
+        this.tableData = res.data
+        this.total = res.total
+        } catch (error) {
+
+        }
       }
     },
-
-    async created() {
-      this.getarticlelist()
-    },
     computed: {
-      ...mapState('articlelist', ['articlelistings'])
+      ...mapState('articlelist', ['articlelistings', 'listfenlei', 'articletotal'])
     }
 
 }

@@ -1,13 +1,10 @@
-import { addfenlei, artclelisting, articlefenlei, editlist, postarticle } from '@/api/modules/articlelist'
+import { addfenlei, artclelisting, articlefenlei, editlist, postarticle, updatearticle } from '@/api/modules/articlelist'
 import { Message } from 'element-ui'
 const state = {
     listfenlei: [],
     articlelistings: [],
-    page: {
-        pagenum: '1',
-        pagesize: '5'
-    },
-    articlexiugai: []
+    articlexiugai: [],
+    articletotal: 0
 }
 
 const mutations = {
@@ -19,6 +16,12 @@ const mutations = {
     },
     getxiangxi(state, list) {
         state.articlexiugai = list
+    },
+    getpage(state, list) {
+        state.page = list
+    },
+    gettotal(state, list) {
+        state.articletotal = list
     }
 }
 
@@ -26,28 +29,44 @@ const actions = {
     async fenlei(context) {
         const res = await articlefenlei()
         context.commit('getfenlei', res.data)
+        context.commit('gettotal', res.total)
         console.log(res)
+        return res
     },
     async add(context, data) {
       await addfenlei(data)
     },
     // 获取文章列表
-    async wenzhanglist(context) {
-        const res = await artclelisting(context.state.page)
-        console.log(res)
+    async wenzhanglist(context, data) {
+        const res = await artclelisting(data)
+        console.log('这个是获取列表', res)
         context.commit('getwenzhang', res.data)
+                return res
     },
     // 发布文章
     async fabu(context, data) {
         const res = await postarticle(data)
         console.log(res)
         Message.success('发布文章成功')
+                return res
     },
-    // 修改文章
+    // 修改文章获取详情
     async xiugai(context, data) {
         const res = await editlist(data)
         console.log(res)
         context.commit('getxiangxi', res.data)
+                return res
+    },
+    // 修改文章
+    async updata(context, data) {
+        try {
+        const res = await updatearticle(data)
+        console.log(res)
+        Message.success('文章更新成功了')
+                return res
+        } catch (error) {
+            console.log(error)
+        }
     }
 
 }

@@ -11,7 +11,7 @@
               </el-form-item>
               <el-form-item label="文章分类" prop="cate_id">
                 <el-select v-model="ruleForm.cate_id" placeholder="请选择分类" class="pick">
-                  <el-option v-for="item in listfenlei" :key="item.id" :label="item.cate_alias" :value="item.id"></el-option>
+                  <el-option v-for="item in listfenlei" :key="item.id" :label="item.cate_name" :value="item.id"></el-option>
                 </el-select>
               </el-form-item>
               <el-form-item label="文章内容" required prop="content">
@@ -24,7 +24,7 @@
                        action=""
                       :auto-upload="false"
                       :on-change="handleFileChange">
-                      <img v-if="image.imageUrl || ruleForm.cover_img" :src="image.imageUrl" class="avatar">
+                      <img v-if="image.imageUrl || ruleForm.cover_img" :src="image.imageUrl || imgadress(ruleForm.cover_img)" class="avatar">
                       <div v-else class="avatarshang">请选择封面</div>
                         <div class="left">
                             + 选择封面
@@ -64,6 +64,7 @@ export default {
           cover_img: '',
           state: ''
         },
+        mode: '',
         error: false,
         image: {
           imageUrl: ''
@@ -94,9 +95,9 @@ export default {
     },
     methods: {
       initpage() {
-      const res = this.$route.query
-      console.log(res.mode)
-      if (res.mode === 'edit') {
+      this.mode = this.$route.query.mode
+      if (this.mode === 'edit') {
+        this.imgadress()
         this.isEditMode = true
         this.ruleForm = this.articlexiugai
       }
@@ -109,8 +110,25 @@ export default {
             formdata.append('cate_id', this.ruleForm.cate_id)
             formdata.append('content', this.ruleForm.content)
             formdata.append('state', this.ruleForm.state)
-            formdata.append('cover_img', this.ruleForm.cover_img)
-            this.wfabu(formdata)
+            if (this.mode === 'edit') {
+              formdata.append('id', this.ruleForm.id)
+              console.log('进入了编辑模式')
+
+              // 如果用户没有上传图片
+              if (this.ruleForm.cover_img instanceof File) {
+                console.log('用户上环图片了')
+
+                formdata.append('cover_img', this.ruleForm.cover_img)
+              }
+
+              this.$store.dispatch('articlelist/updata', formdata)
+              setTimeout(() => {
+                this.$router.push('/articlelist')
+              }, 1000)
+            } else {
+              formdata.append('cover_img', this.ruleForm.cover_img)
+              this.wfabu(formdata)
+            }
             this.$refs.ruleForm.resetFields()
             if (this.$refs.uploadRef) {
               this.$refs.uploadRef.clearFiles()
@@ -150,6 +168,14 @@ export default {
           this.error = false
           callback()
         }
+      },
+      // 拼接地址
+      imgadress(adress) {
+        if (!adress) return ''
+
+        if (adress.startsWith('http')) return adress
+        const dizhi = 'http://big-event-vue-api-t.itheima.net'
+        return dizhi + adress
       }
     }
 
