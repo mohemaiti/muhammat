@@ -207,16 +207,13 @@ export default {
           this.tableData = this.articlelistings
       },
       async handleEdit(id) {
-       await this.$store.dispatch('articlelist/xiugai', id)
-          this.$router.push({
-            path: '/postarticle',
-            query: {
-              mode: 'edit'
-            }
-          })
+        await this.$store.dispatch('articlelist/xiugai', id)
+        await this.$store.dispatch('articlelist/moshi', 'edit')
+        this.$emit('create', true)
       },
-      wfabu() {
-        this.$router.push('/postarticle')
+       async wfabu() {
+          await this.$store.dispatch('articlelist/moshi', 'new')
+          this.$emit('create', true)
       },
       handleDelete(id) {
         this.delid = id

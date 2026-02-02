@@ -4,7 +4,8 @@ const state = {
     listfenlei: [],
     articlelistings: [],
     articlexiugai: [],
-    articletotal: 0
+    articletotal: 0,
+    moder: ''
 }
 
 const mutations = {
@@ -22,6 +23,9 @@ const mutations = {
     },
     gettotal(state, list) {
         state.articletotal = list
+    },
+    getmode(state, list) {
+        state.moder = list
     }
 }
 
@@ -67,6 +71,10 @@ const actions = {
         } catch (error) {
             console.log(error)
         }
+    },
+    // 告诉模式
+    moshi(context, data) {
+        context.commit('getmode', data)
     }
 
 }

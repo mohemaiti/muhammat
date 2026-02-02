@@ -36,3 +36,9 @@ export const uptateavatar = data => {
 export const resetpass = data => {
   return request.patch('/my/updatepwd', data)
 }
+
+// 获取侧边栏
+
+export const getsidelist = () => {
+  return request.get('/my/menus')
+}

@@ -16,38 +16,31 @@
           text-color="#fff"
           active-text-color="#4F81FF">
           <el-menu-item index="/home">
-            <i class="iconfont icon-a-shouye-weixuanzhong"></i>
-            <span slot="title">首页</span>
+            <i :class="home.icon"></i>
+            <span slot="title">{{ home.title }}</span>
           </el-menu-item>
           <el-submenu index="2">
             <template slot="title">
-              <i class="iconfont icon-guanli1"></i>
-              <span>文章管理</span>
+              <i :class="article.icon"></i>
+              <span>{{ article.title }}</span>
             </template>
             <el-menu-item-group>
-              <el-menu-item index="/article">
-                <i class="iconfont icon-guanli"></i>
-                <span>文章分类</span>
-              </el-menu-item>
-              <el-menu-item index="/articlelist">
-                <i class="iconfont icon-award-line"></i>
-                <span>文章列表</span>
-              </el-menu-item>
-              <el-menu-item index="/postarticle">
-                <i class="iconfont icon-award-line"></i>
-                <span>发布文章</span>
+              <el-menu-item :index="item.indexPath" v-for="(item,index) in article.children" :key="index">
+                <i :class="item.icon"></i>
+                <span>{{ item.title }}</span>
               </el-menu-item>
             </el-menu-item-group>
           </el-submenu>
           <el-submenu index="3">
             <template slot="title">
-              <i class="iconfont icon-wode gai"></i>
-              <span>个人中心</span>
+              <i :class="user.icon"></i>
+              <span>{{ user.title }}</span>
             </template>
             <el-menu-item-group>
-              <el-menu-item index="/basicprofile">基本资料</el-menu-item>
-              <el-menu-item index="/updateavatar">更换头像</el-menu-item>
-              <el-menu-item index="/restpass">重置密码</el-menu-item>
+              <el-menu-item :index="item.indexPath" v-for="(item,index) in user.children" :key="index">
+                <i :class="item.icon"></i>
+                <span>{{ item.title }}</span>
+              </el-menu-item>
             </el-menu-item-group>
           </el-submenu>
 
@@ -58,7 +51,7 @@
 </template>
 
 <script>
-import { userinfo } from '@/api/modules/user'
+import { getsidelist, userinfo } from '@/api/modules/user'
 import { mapState } from 'vuex'
 
 export default {
@@ -71,17 +64,28 @@ export default {
   },
   data() {
     return {
-      avatar: ''
+      avatar: '',
+      home: [],
+      article: [],
+      user: []
     }
   },
   created() {
     this.getavatar()
+    this.siadelist()
   },
   methods: {
    async getavatar() {
       const res = await userinfo()
       this.avatar = res.data.user_pic
 
+      console.log(res)
+    },
+    async siadelist() {
+      const res = await getsidelist()
+      this.home = res.data[0]
+      this.article = res.data[1]
+      this.user = res.data[2]
       console.log(res)
     }
   }
@@ -99,7 +103,8 @@ export default {
   width: 254px;
   height: 100vh;
 
-  .iconfont{
+  .el-menu-item i,
+  .el-submenu__title i{
     margin-right: 10px;
     font-size: 24px;
   }

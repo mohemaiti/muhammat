@@ -1,13 +1,23 @@
 <template>
   <div>
+    <ChatBox v-model="dialogVisible" tishiinfo="此操作将导致文章信息丢失，是否继续？">
+      <template #anniu>
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="dell">确认</el-button>
+      </template>
+    </ChatBox>
     <BackGround>
         <template #btitle>
-        <ListTitle :title="isEditMode ? '修改文章' : '发布文章'"></ListTitle>
+        <ListTitle :title="isEditMode ? '修改文章' : '写文章'">
+          <template #action>
+            <div class="off" @click="guanbi"><i class="el-icon-close"></i></div>
+          </template>
+        </ListTitle>
         </template>
         <template #list>
             <el-form :model="ruleForm" :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm">
               <el-form-item label="文章标题" prop="title">
-                <el-input placeholder="请输入标题" v-model="ruleForm.title"></el-input>
+                <el-input class="shuru" placeholder="请输入标题" v-model="ruleForm.title"></el-input>
               </el-form-item>
               <el-form-item label="文章分类" prop="cate_id">
                 <el-select v-model="ruleForm.cate_id" placeholder="请选择分类" class="pick">
@@ -18,6 +28,9 @@
                 <CustomRichEditor v-model="ruleForm.content" @blur="$refs.ruleForm.validateField('content')" :error="error"></CustomRichEditor>
               </el-form-item>
               <el-form-item label="文章封面" prop="cover_img">
+                    <div class="leftt" @click="triggerFileSelect">
+                      <p>选择封面</p>
+                    </div>
                     <el-upload
                       class="avatar-uploader"
                       ref="uploadRef"
@@ -25,10 +38,7 @@
                       :auto-upload="false"
                       :on-change="handleFileChange">
                       <img v-if="image.imageUrl || ruleForm.cover_img" :src="image.imageUrl || imgadress(ruleForm.cover_img)" class="avatar">
-                      <div v-else class="avatarshang">请选择封面</div>
-                        <div class="left">
-                            + 选择封面
-                        </div>
+                      <div ref="touxiang" v-else class="avatarshang">点击上方”选择封面”</div>
                     </el-upload>
               </el-form-item>
               <el-form-item>
@@ -46,16 +56,19 @@ import ListTitle from '@/components/ListTitle.vue'
 import BackGround from '@/components/BackGround.vue'
 import CustomRichEditor from '@/components/CustomRichEditor.vue'
 import { mapState } from 'vuex'
+import ChatBox from './ChatBox.vue'
 
 export default {
     components: {
         BackGround,
         ListTitle,
-        CustomRichEditor
+        CustomRichEditor,
+        ChatBox
     },
     name: 'PostArticle',
     data() {
       return {
+        dialogVisible: false,
         isEditMode: false,
         ruleForm: {
           title: '',
@@ -64,7 +77,6 @@ export default {
           cover_img: '',
           state: ''
         },
-        mode: '',
         error: false,
         image: {
           imageUrl: ''
@@ -87,20 +99,31 @@ export default {
       }
     },
     computed: {
-        ...mapState('articlelist', ['listfenlei', 'articlexiugai'])
+        ...mapState('articlelist', ['listfenlei', 'articlexiugai', 'moder'])
     },
     created() {
         this.initpage()
         this.getlist()
     },
     methods: {
-      initpage() {
-      this.mode = this.$route.query.mode
-      if (this.mode === 'edit') {
-        this.imgadress()
-        this.isEditMode = true
-        this.ruleForm = this.articlexiugai
-      }
+    initpage() {
+        if (this.moder === 'edit') {
+          this.imgadress()
+          this.isEditMode = true
+          this.ruleForm = this.articlexiugai
+        } else {
+          this.isEditMode = false
+        }
+      },
+      triggerFileSelect() {
+          this.$refs.touxiang.click()
+      },
+      guanbi() {
+        this.dialogVisible = true
+      },
+      dell() {
+        this.$emit('off', false)
+        this.dialogVisible = false
       },
       tijiao() {
         this.$refs.ruleForm.validate((valid) => {
@@ -110,7 +133,7 @@ export default {
             formdata.append('cate_id', this.ruleForm.cate_id)
             formdata.append('content', this.ruleForm.content)
             formdata.append('state', this.ruleForm.state)
-            if (this.mode === 'edit') {
+            if (this.moder === 'edit') {
               formdata.append('id', this.ruleForm.id)
               console.log('进入了编辑模式')
 
@@ -197,24 +220,41 @@ export default {
 .avatarshang {
   font-size: 14px;
   color: #8c939d;
-  width: 320px;
-  height: 200px;
-  line-height: 178px;
+  width: 496px;
+  height: 252px;
+  line-height: 252px;
   text-align: center;
   background-color: #EEEEEE;
 }
 
-.pick /deep/ .el-input__inner {
-  width: 1235px !important;
+.off {
+  cursor: pointer;
 }
 
-.left{
-    text-align: left;
-    color: #4F81FF;
+.pick /deep/ .el-input__inner {
+  width: 1216px !important;
+  height: 40px !important;
+}
+
+.shuru /deep/ .el-input__inner {
+    height: 40px !important;
+}
+
+.leftt{
+    color: rgba(0,0,0,0.90);
+    border: 1px solid rgba(220,220,220,1);
+    border-radius: 3px;
+    width: 88px;
+    height: 32px;
+    text-align: center;
+    line-height: 32px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    cursor: pointer;
 }
 .avatar {
-  width: 320px;
-  height: 200px;
+  width: 496px;
+  height: 252px;
   display: block;
 }
 
