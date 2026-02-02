@@ -13,3 +13,26 @@ export const loginApi = data => {
 export const userinfo = () => {
   return request.get('/my/userinfo')
 }
+
+// 修改用户基本信息
+
+export const uptateuserinfo = (id, nickname, email) => {
+  return request.put('/my/userinfo', {
+    id: id,
+    nickname: nickname,
+    email: email
+  })
+}
+
+// 更新用户头像
+export const uptateavatar = data => {
+  return request.patch('/my/update/avatar', {
+    avatar: data
+  })
+}
+
+// 重置密码
+
+export const resetpass = data => {
+  return request.patch('/my/updatepwd', data)
+}

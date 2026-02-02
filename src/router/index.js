@@ -8,6 +8,9 @@ import ArticleCategory from '@/views/ArticleCategory.vue'
 import ArticleList from '@/views/ArticleList.vue'
 import { getToken } from '@/utils/storage'
 import PostArticle from '@/views/PostArticle.vue'
+import BasicProfile from '@/views/BasicProfile.vue'
+import UpdateAvatar from '@/views/UpdateAvatar.vue'
+import ResetPassword from '@/views/ResetPassword.vue'
 
 Vue.use(VueRouter)
 
@@ -21,7 +24,10 @@ const routes = [
       { path: '/home', component: HomePage },
       { path: '/article', component: ArticleCategory },
       { path: '/articlelist', component: ArticleList },
-      { path: '/postarticle', component: PostArticle }
+      { path: '/postarticle', component: PostArticle },
+      { path: '/basicprofile', component: BasicProfile },
+      { path: '/updateavatar', component: UpdateAvatar },
+      { path: '/restpass', component: ResetPassword }
     ]
   }
 ]

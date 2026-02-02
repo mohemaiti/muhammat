@@ -3,8 +3,10 @@
     <el-row class="tac">
       <el-col :span="12">
         <div class="info">
-          <div class="avatar"></div>
-          <div class="username">欢迎 admin</div>
+          <div class="avatar">
+            <img :src="avatar" alt="">
+          </div>
+          <div class="username">欢迎 {{ userinfos }}</div>
         </div>
         <el-menu
           :default-active="activeMenu"
@@ -43,8 +45,9 @@
               <span>个人中心</span>
             </template>
             <el-menu-item-group>
-              <el-menu-item index="/profile">个人信息</el-menu-item>
-              <el-menu-item index="/settings">设置</el-menu-item>
+              <el-menu-item index="/basicprofile">基本资料</el-menu-item>
+              <el-menu-item index="/updateavatar">更换头像</el-menu-item>
+              <el-menu-item index="/restpass">重置密码</el-menu-item>
             </el-menu-item-group>
           </el-submenu>
 
@@ -55,11 +58,31 @@
 </template>
 
 <script>
+import { userinfo } from '@/api/modules/user'
+import { mapState } from 'vuex'
+
 export default {
   name: 'SidebarPage',
   computed: {
     activeMenu() {
       return this.$route.path
+    },
+    ...mapState('user', ['userinfos'])
+  },
+  data() {
+    return {
+      avatar: ''
+    }
+  },
+  created() {
+    this.getavatar()
+  },
+  methods: {
+   async getavatar() {
+      const res = await userinfo()
+      this.avatar = res.data.user_pic
+
+      console.log(res)
     }
   }
 }
@@ -97,9 +120,13 @@ export default {
   .avatar{
     width: 36px;
     height: 36px;
-    background-color: #fff;
     border-radius: 50%;
     margin-right: 12px;
+    img{
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+    }
   }
 }
 </style>

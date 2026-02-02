@@ -9,7 +9,7 @@
     <div class="box">
       <div class="logo"><img src="@/assets/logo.svg" alt=""></div>
       <div class="userinfo">
-        <div class="avatar"><img src="@/assets/logo.svg" alt=""></div>
+        <div class="avatar"><img :src="avatar" alt=""></div>
          <el-menu
            :default-active="activeIndex2"
            class="el-menu-demo xiala"
@@ -36,17 +36,22 @@
 </template>
 
 <script>
-import { delToken } from '@/utils/storage'
+import { userinfo } from '@/api/modules/user'
+import { delinfo, delToken } from '@/utils/storage'
 import { mapState } from 'vuex'
 
 export default {
     name: 'HeaderPage',
-        data() {
+    data() {
       return {
         activeIndex: '1',
         activeIndex2: '1',
-        dialogVisible: false
+        dialogVisible: false,
+        avatar: ''
       }
+    },
+    created() {
+      this.getavatar()
     },
     methods: {
       handleSelect(key, keyPath) {
@@ -54,8 +59,15 @@ export default {
       },
       dell() {
         delToken()
+        delinfo()
         this.$router.push('/login')
         this.$message.success('退出成功')
+      },
+      async getavatar() {
+        const res = await userinfo()
+        this.avatar = res.data.user_pic
+
+        console.log(res)
       }
     },
         computed: {
@@ -95,7 +107,7 @@ export default {
       img{
         width: 100%;
         height: 100%;
-
+        border-radius: 50%;
       }
     }
     .xiala{

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { Message } from 'element-ui'
-import { delToken, getToken } from '@/utils/storage'
+import { delinfo, delToken, getToken } from '@/utils/storage'
 import router from '@/router'
 
 const request = axios.create({
@@ -43,6 +43,7 @@ request.interceptors.response.use(function (response) {
       Message.error('登陆过期了')
       setTimeout(() => {
         delToken()
+        delinfo()
         router.push('/login')
       }, 1000)
       return Promise.reject(new Error('登录已过期'))
