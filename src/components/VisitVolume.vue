@@ -18,7 +18,7 @@ export default {
   tooltip: {
     trigger: 'axis',
     axisPointer: {
-      type: 'shadow'
+      show: false
     }
   },
   // 修改工具箱样式
