@@ -63,7 +63,8 @@ export default {
           tip: '日新增评论数',
           color: '#57D78E'
         }
-      ]
+      ],
+      user: ''
     }
   }
 

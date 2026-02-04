@@ -18,9 +18,9 @@ export default {
   },
   legend: {
     type: 'plain',
-    orient: 'vertical', // 保持垂直排列
+    orient: 'vertical',
     left: 'center',
-    top: '205', // 居中显示
+    top: '205',
     align: 'left',
     itemGap: 15,
     itemWidth: 16,
@@ -37,10 +37,24 @@ export default {
           0
         )
         const percent = ((dataItem.value / total) * 100).toFixed(0)
-        return `${name}                          ${percent}%` // 使用多个空格分隔
+        return `${name}                          ${percent}%`
       }
       return name
     }
+  },
+  // 添加饼图的tooltip配置，显示白色背景提示
+  tooltip: {
+    trigger: 'item',
+    backgroundColor: '#fff',
+    borderColor: '#d9d9d9',
+    borderWidth: 1,
+    textStyle: {
+      color: '#333',
+      fontSize: 14
+    },
+    padding: [12, 16],
+    extraCssText: 'box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); border-radius: 6px;',
+    formatter: '{b}: {c} ({d}%)'
   },
   toolbox: {
     show: true,
@@ -58,7 +72,7 @@ export default {
     {
       name: '类别数量占比',
       type: 'pie',
-      center: ['50%', '30%'], // 饼图上移
+      center: ['50%', '30%'],
       radius: ['30%', '45%'],
       avoidLabelOverlap: false,
       itemStyle: {
@@ -71,10 +85,9 @@ export default {
         formatter: '{b}\n{d}%'
       },
       emphasis: {
+        // 关闭中间黑色大的提示
         label: {
-          show: true,
-          fontSize: 24,
-          fontWeight: 'bold'
+          show: false
         },
         scale: true,
         scaleSize: 10

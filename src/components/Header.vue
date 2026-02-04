@@ -17,12 +17,16 @@
            @select="handleSelect"
            background-color="#24262E"
            text-color="#fff"
-           active-text-color="#ffd04b">
+           :router="true"
+           active-text-color="#fff">
            <el-submenu index="2">
              <template slot="title">我的工作台</template>
-             <el-menu-item index="2-1">选项1</el-menu-item>
-             <el-menu-item index="2-2">选项2</el-menu-item>
-             <el-menu-item index="2-3">选项3</el-menu-item>
+            <el-menu-item-group>
+              <el-menu-item :index="item.indexPath" v-for="(item,index) in user.children" :key="index" :route="{ path: item.indexPath }">
+                <i :class="item.icon"></i>
+                <span>{{ item.title }}</span>
+              </el-menu-item>
+            </el-menu-item-group>
            </el-submenu>
          </el-menu>
          <div class="tuichu" @click="dialogVisible = true">
@@ -36,7 +40,7 @@
 </template>
 
 <script>
-import { userinfo } from '@/api/modules/user'
+import { getsidelist, userinfo } from '@/api/modules/user'
 import { delinfo, delToken } from '@/utils/storage'
 import { mapState } from 'vuex'
 
@@ -44,6 +48,7 @@ export default {
     name: 'HeaderPage',
     data() {
       return {
+        user: '',
         activeIndex: '1',
         activeIndex2: '1',
         dialogVisible: false,
@@ -52,10 +57,10 @@ export default {
     },
     created() {
       this.getavatar()
+      this.siadelist()
     },
     methods: {
       handleSelect(key, keyPath) {
-        console.log(key, keyPath)
       },
       dell() {
         delToken()
@@ -67,6 +72,11 @@ export default {
         const res = await userinfo()
         this.avatar = res.data.user_pic
 
+        console.log(res)
+      },
+      async siadelist() {
+        const res = await getsidelist()
+        this.user = res.data[2]
         console.log(res)
       }
     },
@@ -116,18 +126,25 @@ export default {
     .xiala{
       margin-right: 20px;
       font-size: 14px;
+      border-radius: 4px;
     }
     .tuichu{
       color: #fff;
       cursor: pointer;
       span{
-        margin-left: 4px;
+        margin-left: 12px;
       }
     }
     .el-menu.el-menu--horizontal {
         border-bottom: none;
       }
   }
+}
+
+.el-menu-item i,
+.el-submenu__title i{
+  margin-right: 10px;
+  font-size: 24px;
 }
 
 </style>

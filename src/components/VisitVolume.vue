@@ -21,23 +21,88 @@ export default {
       type: 'shadow'
     }
   },
+  // 修改工具箱样式
   toolbox: {
     show: true,
+    right: 20,
+    orient: 'horizontal',
     feature: {
-      dataView: { readOnly: false },
-      magicType: { type: ['line', 'bar'] },
-      restore: {},
-      saveAsImage: {}
+      dataView: {
+        show: true,
+        readOnly: false,
+        title: '数据视图'
+      },
+      magicType: {
+        show: true,
+        type: ['line', 'bar'],
+        title: {
+          line: '折线图',
+          bar: '柱状图'
+        }
+      },
+      restore: {
+        show: false,
+        title: '还原'
+      },
+      saveAsImage: {
+        show: true,
+        pixelRatio: 2,
+        title: '保存图片',
+        name: '文章访问量'
+      }
+    },
+    // 设置线性图标样式
+    iconStyle: {
+      borderColor: '#000',
+      color: 'none'
+    },
+    emphasis: {
+      iconStyle: {
+        borderColor: '#1890ff',
+        color: 'none'
+      }
+    },
+    // 使用之前成功的tooltip配置
+    tooltip: {
+      show: true,
+      backgroundColor: '#fff',
+      borderColor: 'transparent',
+      textStyle: {
+        color: '#131523',
+        fontSize: 12
+      },
+      padding: [8, 12],
+      extraCssText: 'border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);',
+      // 强制使用中文标题
+      formatter: function(params) {
+        // 根据不同的功能返回对应的中文标题
+        const titleMap = {
+          dataView: '数据视图',
+          line: '折线图',
+          bar: '柱状图',
+          restore: '还原',
+          saveAsImage: '保存图片'
+        }
+
+        // 如果是magicType功能，需要特殊处理
+        if (params && params.featureName === 'magicType') {
+          // 这里可以根据当前图表类型返回对应的标题
+          return '切换为' + (params.seriesType === 'line' ? '柱状图' : '折线图')
+        }
+
+        // 其他功能直接返回对应标题
+        return titleMap[params.featureName] || params.title || params.name
+      }
     }
   },
   legend: {
     data: ['奇趣事', '会生活', '爱旅行', '趣美味'],
     left: '40',
     top: 50,
-    itemWidth: 14, // 设置图例标记宽度
-    itemHeight: 14, // 设置图例标记高度
+    itemWidth: 14,
+    itemHeight: 14,
     itemStyle: {
-      borderRadius: 0 // 设置直角
+      borderRadius: 0
     }
   },
   grid: {
@@ -97,7 +162,7 @@ export default {
       name: '奇趣事',
       type: 'bar',
       barWidth: '5%',
-        barGap: '60%',
+      barGap: '60%',
       barCategoryGap: '60%',
       data: [320, 450, 580, 720],
       itemStyle: {
