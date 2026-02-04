@@ -9,7 +9,7 @@
     <div class="box">
       <div class="logo"><img src="@/assets/logo.svg" alt=""></div>
       <div class="userinfo">
-        <div class="avatar"><img :src="avatar" alt=""></div>
+        <div class="avatar"><img :src="computedAvatar" alt=""></div>
          <el-menu
            :default-active="activeIndex2"
            class="el-menu-demo xiala"
@@ -71,7 +71,10 @@ export default {
       }
     },
         computed: {
-      ...mapState('user', ['userinfos'])
+      ...mapState('user', ['userinfos', 'useravatar']),
+          computedAvatar() {
+            return this.useravatar || this.avatar
+          }
     }
 
 }

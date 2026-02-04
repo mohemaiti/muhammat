@@ -8,6 +8,9 @@ import './styles/element-variables.scss'
 import '@/style/base.css'
 import '@/icon/iconheji/iconfont.css'
 import ChatBox from './components/ChatBox.vue'
+import * as echarts from 'echarts'
+
+Vue.prototype.$echarts = echarts
 
 Vue.use(ElementUI)
 

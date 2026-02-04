@@ -1,14 +1,17 @@
-import { loginApi, userinfo } from '@/api/modules/user'
+import { loginApi, userinfo, uptateavatar } from '@/api/modules/user'
 import { getToken, setinfo, setToken, getinfo } from '@/utils/storage'
 import { Message } from 'element-ui'
 
 const state = {
   token: getToken() || '',
-  userinfos: getinfo() || ''
+  userinfos: getinfo() || {},
+  useravatar: null
 }
 
 const mutations = {
-
+    upuseravatar(state, list) {
+      state.useravatar = list
+    }
 }
 
 const actions = {
@@ -23,19 +26,25 @@ const actions = {
     }
   },
 
-async info(context) {
-  const token = context.state.token || getToken()
-  if (!token) {
-    return
-  }
-  const res = await userinfo()
-  setTimeout(() => {
-    setinfo(res.data.username)
-  }, 1000)
-  console.log(res)
+  async info(context) {
+    const token = context.state.token || getToken()
+    if (!token) {
+      return
+    }
+    const res = await userinfo()
+    setTimeout(() => {
+      setinfo(res.data.username)
+    }, 1000)
+    console.log(res)
 
-  return res
-}
+    return res
+  },
+  async upavatar(context, data) {
+    const res = await uptateavatar(data)
+    const res1 = await userinfo()
+    context.commit('upuseravatar', res1.data.user_pic)
+    console.log(res)
+  }
 }
 
 const getters = {

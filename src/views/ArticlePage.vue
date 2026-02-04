@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PostArticle v-if="isshower" @off="off"></PostArticle>
+    <PostArticle v-if="isshower" @off="off" @guan="guan"></PostArticle>
     <ArticleList @create="create" v-else></ArticleList>
   </div>
 </template>
@@ -24,6 +24,9 @@ export default {
             this.isshower = zhi
         },
         off(zhi) {
+            this.isshower = zhi
+        },
+        guan(zhi) {
             this.isshower = zhi
         }
     }

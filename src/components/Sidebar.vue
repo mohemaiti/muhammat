@@ -4,7 +4,7 @@
       <el-col :span="12">
         <div class="info">
           <div class="avatar">
-            <img :src="avatar" alt="">
+            <img :src="computedAvatar" alt="">
           </div>
           <div class="username">欢迎 {{ userinfos }}</div>
         </div>
@@ -60,7 +60,10 @@ export default {
     activeMenu() {
       return this.$route.path
     },
-    ...mapState('user', ['userinfos'])
+    ...mapState('user', ['userinfos', 'useravatar']),
+    computedAvatar() {
+      return this.useravatar || this.avatar
+    }
   },
   data() {
     return {
@@ -76,10 +79,13 @@ export default {
   },
   methods: {
    async getavatar() {
-      const res = await userinfo()
-      this.avatar = res.data.user_pic
-
-      console.log(res)
+      if (!this.useravatar) {
+        const res = await userinfo()
+        this.avatar = res.data.user_pic
+              console.log(res)
+      } else {
+        this.avatar = this.useravatar
+      }
     },
     async siadelist() {
       const res = await getsidelist()

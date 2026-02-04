@@ -126,6 +126,8 @@ export default {
     data() {
       return {
         total: 0,
+        filteredData: [],
+        isFiltered: false,
         page: {
           pagenum: 1,
           pagesize: 2
@@ -156,55 +158,65 @@ export default {
           })
           .catch(_ => {})
       },
-     async onSubmit() {
+      async onSubmit() {
+        this.page.pagenum = 1
+
         const res = await this.$store.dispatch('articlelist/wenzhanglist', {
-            pagenum: 1,
-            pagesize: 50
+          pagenum: 1,
+          pagesize: 50
         })
-        // 拷贝数据一份
-        const filterarticle = [...res.data]
-        // 选择信息
+
+        const allData = [...res.data]
         const shai = this.formInline
+
+        let filteredResult = []
+
         // 两个分类都选了
         if (shai.sort !== '' && shai.state !== '') {
-            const res = filterarticle.filter(item => item.cate_name === shai.sort && item.state === shai.state)
-              this.tableData = res
-              this.total = res.length
-              this.page.pagenum = 1
-              console.log('两个都选了')
-              return
+          filteredResult = allData.filter(item =>
+            item.cate_name === shai.sort && item.state === shai.state
+          )
+        } else if (shai.sort !== '') { // 选择了分类
+          filteredResult = allData.filter(item => item.cate_name === shai.sort)
+        } else if (shai.state !== '') { // 选择了状态
+          filteredResult = allData.filter(item => item.state === shai.state)
+        } else {
+          filteredResult = allData
         }
-        // 如果选了类型分类
-        if (shai.sort !== '') {
-            const res = filterarticle.filter(item => item.cate_name === shai.sort)
-              this.tableData = res
-              this.total = res.length
-              this.page.pagenum = 1
-            console.log('选了类型')
-            return
+
+        this.filteredData = filteredResult
+        this.total = filteredResult.length
+        this.isFiltered = true
+
+        this.updateTableData()
+      },
+      updateTableData() {
+        if (this.isFiltered) {
+          // 筛选状态：从 filteredData 中分页显示
+          const start = (this.page.pagenum - 1) * this.page.pagesize
+          const end = start + this.page.pagesize
+          this.tableData = this.filteredData.slice(start, end)
+        } else {
+          // 非筛选状态：调用接口
+          this.getarticlelist()
         }
-        // 如果选了状态分类
-        if (shai.state !== '') {
-            const res = filterarticle.filter(item => item.state === shai.state)
-              this.tableData = res
-              this.total = res.length
-              this.page.pagenum = 1
-            console.log('选了状态')
-        }
-        // 什么都没选
-          this.tableData = filterarticle
-          this.total = filterarticle.length
-          this.page.pagenum = 1
       },
       async getlist() {
         await this.$store.dispatch('articlelist/fenlei')
       },
-      resetForm() {
-          this.formInline.sort = ''
-          this.formInline.state = ''
-                this.getarticlelist()
+      async resetForm() {
+        // 清除筛选条件
+        this.formInline.sort = ''
+        this.formInline.state = ''
 
-          this.tableData = this.articlelistings
+        // 重置状态
+        this.isFiltered = false
+        this.filteredData = []
+        this.page.pagenum = 1
+        this.page.pagesize = 2
+
+        // 重新获取原始数据
+        await this.getarticlelist()
       },
       async handleEdit(id) {
         await this.$store.dispatch('articlelist/xiugai', id)
@@ -219,25 +231,35 @@ export default {
         this.delid = id
         this.dialogVisible = true
       },
-     async dell () {
-        delarticle(this.delid)
-        this.getarticlelist()
-        this.dialogVisible = false
-        if (this.tableData.length === 1 && this.page.pagenum > 1) {
-          this.page.pagenum -= 1
+      async dell() {
+        await delarticle(this.delid)
+
+        // 删除后重新获取数据
+        if (this.isFiltered) {
+          // 如果是筛选状态，重新执行筛选
+          await this.onSubmit()
+        } else {
+          // 非筛选状态，正常获取
           await this.getarticlelist()
         }
-        this.getlist()
+
+        // 处理页码问题
+        if (this.tableData.length === 0 && this.page.pagenum > 1) {
+          this.page.pagenum -= 1
+          this.updateTableData()
+        }
+
+        this.dialogVisible = false
         this.$message.success('删除成功')
       },
       handleSizeChange(shu) {
         this.page.pagesize = shu
         this.page.pagenum = 1
-        this.getarticlelist()
+        this.updateTableData()
       },
       handleCurrentChange(shu) {
         this.page.pagenum = shu
-        this.getarticlelist()
+        this.updateTableData()
       },
       formatTime(dateStr) {
         const date = new Date(dateStr)
@@ -249,16 +271,19 @@ export default {
         const s = date.getSeconds().toString().padStart(2, '0')
         return `${y}-${m}-${d} ${h}:${min}:${s}`
       },
-      async getarticlelist () {
+      async getarticlelist() {
+        // 如果是筛选状态，直接返回
+        if (this.isFiltered) {
+          this.updateTableData()
+          return
+        }
+
         try {
-       const res = await this.$store.dispatch('articlelist/wenzhanglist', this.page)
-        console.log(res)
-        console.log('total', this.articletotal)
-
-        this.tableData = res.data
-        this.total = res.total
+          const res = await this.$store.dispatch('articlelist/wenzhanglist', this.page)
+          this.tableData = res.data
+          this.total = res.total
         } catch (error) {
-
+          console.error(error)
         }
       }
     },

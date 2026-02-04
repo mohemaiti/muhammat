@@ -63,11 +63,13 @@ const actions = {
     },
     // 修改文章
     async updata(context, data) {
+        console.log(data)
         try {
         const res = await updatearticle(data)
+
         console.log(res)
         Message.success('文章更新成功了')
-                return res
+        return res
         } catch (error) {
             console.log(error)
         }

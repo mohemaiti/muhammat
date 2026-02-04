@@ -41,6 +41,8 @@
 </template>
 
 <script>
+import { getToken } from '@/utils/storage'
+
 export default {
   name: 'registerPage',
   data() {
@@ -62,28 +64,30 @@ export default {
     }
   },
   methods: {
-submitForm(formName) {
-  this.$refs[formName].validate(valid => {
-    if (valid) {
-      this.doLogin()
-    } else {
-      this.$message.error('请正确填写信息')
-    }
-  })
-},
+    submitForm(formName) {
+      this.$refs[formName].validate(valid => {
+        if (valid) {
+          this.doLogin()
+        } else {
+          this.$message.error('请正确填写信息')
+        }
+      })
+    },
 
-async doLogin() {
-  try {
-    await this.$store.dispatch('user/login', this.ruleForm)
-    await this.$store.dispatch('user/info')
-    this.$router.push('/home')
-  } catch (error) {
-    this.$message.error('登录失败')
-  }
-},
-    login() {
-      this.$router.push('/register')
-    }
+    async doLogin() {
+      try {
+        await this.$store.dispatch('user/login', this.ruleForm)
+        await this.$store.dispatch('user/info')
+        if (getToken()) {
+        this.$router.replace('/home')
+        }
+      } catch (error) {
+
+      }
+    },
+        login() {
+          this.$router.push('/register')
+        }
   }
 }
 </script>

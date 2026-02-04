@@ -42,9 +42,9 @@
 </template>
 
 <script>
-import { uptateavatar } from '@/api/modules/user'
 import BackGround from '@/components/BackGround.vue'
 import ListTitle from '@/components/ListTitle.vue'
+import { mapState } from 'vuex'
 export default {
     name: 'UpdateAvatar',
     components: {
@@ -57,13 +57,16 @@ export default {
         selectedFile: null
       }
     },
+    computed: {
+      ...mapState('user', ['useravatar'])
+    },
     methods: {
       triggerFileSelect() {
           this.$refs.touxiang.click()
       },
      async handleUpload() {
-        const res = await uptateavatar(this.imageUrl)
-        console.log(res)
+         await this.$store.dispatch('user/upavatar', this.imageUrl)
+        this.$message.success('头像更新成功')
       },
       async handleAvatarSuccess(file) {
         const url = await this.fileToBase64(file.raw)

@@ -125,8 +125,8 @@ export default {
         this.$emit('off', false)
         this.dialogVisible = false
       },
-      tijiao() {
-        this.$refs.ruleForm.validate((valid) => {
+     async tijiao() {
+        this.$refs.ruleForm.validate(async (valid) => {
           if (valid) {
             const formdata = new FormData()
             formdata.append('title', this.ruleForm.title)
@@ -142,26 +142,46 @@ export default {
                 console.log('用户上环图片了')
 
                 formdata.append('cover_img', this.ruleForm.cover_img)
+              } else {
+                console.log('这个是是地址', this.imgadress(this.ruleForm.cover_img))
+
+                const img = await this.urlToFile(this.imgadress(this.ruleForm.cover_img))
+                formdata.append('cover_img', img)
               }
 
               this.$store.dispatch('articlelist/updata', formdata)
               setTimeout(() => {
-                this.$router.push('/articlelist')
+               this.$emit('guan', false)
               }, 1000)
             } else {
               formdata.append('cover_img', this.ruleForm.cover_img)
               this.wfabu(formdata)
             }
             this.$refs.ruleForm.resetFields()
-            if (this.$refs.uploadRef) {
+            if (this.$refs.uploadRef && this.moder !== 'edit') {
               this.$refs.uploadRef.clearFiles()
+              this.image.imageUrl = ''
+              this.ruleForm.cover_img = null
             }
-            this.image.imageUrl = ''
-            this.ruleForm.cover_img = null
           } else {
             this.$message.error('请填写完整')
           }
         })
+      },
+     async urlToFile(imageUrl, fileName = 'cover.jpg') {
+          // 1. 从网络获取图片
+          const response = await fetch(imageUrl)
+          // 这句代码的意思是：去网上（imageUrl地址）下载这张图片
+
+          // 2. 把响应转换成二进制数据（blob）
+          const blob = await response.blob()
+          // blob = 二进制大对象，就是图片的原始数据格式
+
+          // 3. 把blob包装成File对象
+          const file = new File([blob], fileName, { type: blob.type })
+          // File对象 = blob + 文件名 + 文件类型
+
+          return file
       },
       publish() {
         this.ruleForm.state = '已发布'
