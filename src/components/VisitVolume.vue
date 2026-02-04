@@ -9,7 +9,7 @@ export default {
             const option = {
   title: {
     text: '文章访问量',
-    left: 'center',
+    left: '40',
     textStyle: {
       fontSize: 18,
       fontWeight: 'bold'
@@ -32,7 +32,8 @@ export default {
   },
   legend: {
     data: ['奇趣事', '会生活', '爱旅行', '趣美味'],
-    top: 60,
+    left: '40',
+    top: 50,
     itemWidth: 14, // 设置图例标记宽度
     itemHeight: 14, // 设置图例标记高度
     itemStyle: {
@@ -43,7 +44,7 @@ export default {
     left: '3%',
     right: '4%',
     bottom: '3%',
-    top: '150px',
+    top: '120px',
     containLabel: true,
     borderWidth: 1,
     borderColor: '#f5f5f5'
@@ -68,7 +69,6 @@ export default {
   },
   yAxis: {
     type: 'value',
-    name: '访问量',
     nameLocation: 'end',
     nameGap: 20,
     nameRotate: 0,
@@ -101,7 +101,7 @@ export default {
       barCategoryGap: '60%',
       data: [320, 450, 580, 720],
       itemStyle: {
-        color: '#5885E8',
+        color: '#7DBFFF',
         borderRadius: [5, 5, 0, 0]
       }
     },
@@ -111,7 +111,7 @@ export default {
       barWidth: '5%',
       data: [280, 380, 480, 620],
       itemStyle: {
-        color: '#12CFD5',
+        color: '#5482FA',
         borderRadius: [5, 5, 0, 0]
       }
     },
@@ -121,7 +121,7 @@ export default {
       barWidth: '5%',
       data: [300, 420, 520, 680],
       itemStyle: {
-        color: '#00CE68',
+        color: '#586EE6',
         borderRadius: [5, 5, 0, 0]
       }
     },
@@ -131,7 +131,7 @@ export default {
       barWidth: '5%',
       data: [350, 500, 600, 780],
       itemStyle: {
-        color: '#FF9565',
+        color: '#68DEB3',
         borderRadius: [5, 5, 0, 0]
       }
     }

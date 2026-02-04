@@ -2,10 +2,10 @@
 <div class="bg">
     <div class="content">
       <div class="top">
-        <HomeData v-for="(item, index) in cards" :key="index" :text-color="item.color">
+        <HomeData v-for="(item, index) in cards" :key="index">
           <template #number>{{ item.number }}</template>
-          <template #ti>{{ item.text }}</template>
           <template #text>{{ item.tip }}</template>
+          <template #icons><i :class="item.icon"></i></template>
         </HomeData>
       </div>
       <div class="body">
@@ -41,25 +41,25 @@ export default {
       cards: [
         {
           number: '10044',
-          text: '篇',
+          icon: 'el-icon-document-copy',
           tip: '文章总数',
           color: '#83A2ED'
         },
         {
           number: '50154',
-          text: '篇',
+          icon: 'el-icon-document-remove',
           tip: '日新增文章数',
           color: '#69C6E2'
         },
         {
           number: '8641',
-          text: '条',
+          icon: 'el-icon-postcard',
           tip: '评论总数',
           color: '#5FD9DE'
         },
         {
           number: '2598',
-          text: '条',
+          icon: 'el-icon-chat-line-square',
           tip: '日新增评论数',
           color: '#57D78E'
         }
