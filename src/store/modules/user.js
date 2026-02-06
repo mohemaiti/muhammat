@@ -4,7 +4,7 @@ import { Message } from 'element-ui'
 
 const state = {
   token: getToken() || '',
-  userinfos: getinfo() || {},
+  userinfos: getinfo() || 'admin',
   useravatar: null
 }
 
